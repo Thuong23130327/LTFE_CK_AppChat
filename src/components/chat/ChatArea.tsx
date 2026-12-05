@@ -65,6 +65,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   const [hasMore, setHasMore] = useState<boolean>(true);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [isInfoOpen, setIsInfoOpen] = useState<boolean>(false);
+  const [initialUnreadCount, setInitialUnreadCount] = useState<number>(0);
 
   const pageRef = useRef<number>(1);
   pageRef.current = page;
@@ -78,6 +79,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   useEffect(() => {
     pendingOptimisticIdsRef.current.clear();
     setIsInfoOpen(false);
+    setInitialUnreadCount(activeConversation?.unreadCount ?? 0);
     if (!activeConversation) {
       setMessages([]);
       setPage(1);
@@ -374,6 +376,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
         onLoadMore={handleLoadMore}
         hasMore={hasMore}
         isLoadingMore={isLoadingMore}
+        unreadCount={initialUnreadCount}
       />
 
       {/* ChatInput */}
