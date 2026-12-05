@@ -150,4 +150,40 @@ body.dark .chat-modal-close-btn {
 body.dark .chat-modal-close-btn:hover {
     background-color: #333;
     color: white;
+}body.dark .chat-modal-body p,
+ body.dark .chat-modal-body strong {
+     color: white !important;
+ }
+
+body.dark .sidebar-filter-tabs {
+    border-bottom-color: #444;
+}
+
+body.dark .sidebar-filter-tab {
+    background-color: #333;
+    color: lightgray;
+    border-color: #555;
+}
+
+body.dark .sidebar-filter-tab:hover {
+    background-color: #444;
+    color: white;
+}
+
+body.dark .conversation-item.has-unread {
+    background-color: #2c3440;
+}
+
+body.dark .conversation-item.has-unread:hover {
+    background-color: #364150;
+}
+
+body.dark .unread-name,
+body.dark .unread-message {
+    color: white !important;
+}
+
+body.dark .leave-room-btn {
+    background-color: #3a2222;
+    border-color: #7f1d1d;
 }
