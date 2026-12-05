@@ -12,7 +12,12 @@ import {
   type WsResponse,
 } from '../../types/chat';
 import { useAppDispatch, useAppSelector } from '../../hooks/useAppRedux';
-import { setActiveRoomMembers, setRoomToLeave, upsertConversation } from '../../store/slices/chatSlice';
+import {
+  markConversationAsRead,
+  setActiveRoomMembers,
+  setRoomToLeave,
+  upsertConversation,
+} from '../../store/slices/chatSlice';
 import { IoClose } from 'react-icons/io5';
 import { FaUser, FaUsers } from 'react-icons/fa';
 
@@ -74,18 +79,33 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   const isLoadingMoreRef = useRef<boolean>(false);
   isLoadingMoreRef.current = isLoadingMore;
 
+  const activeConversationRef = useRef<ConversationItemType | null>(activeConversation);
+  activeConversationRef.current = activeConversation;
+  const activeUserRef = useRef<string>(activeUser);
+  activeUserRef.current = activeUser;
+
   const pendingOptimisticIdsRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
     pendingOptimisticIdsRef.current.clear();
     setIsInfoOpen(false);
-    setInitialUnreadCount(activeConversation?.unreadCount ?? 0);
+    const unread = activeConversation?.unreadCount ?? 0;
+    setInitialUnreadCount(unread);
     if (!activeConversation) {
       setMessages([]);
       setPage(1);
       setHasMore(true);
       setIsLoadingMore(false);
       return;
+    }
+
+    if (unread > 0) {
+      dispatch(
+        markConversationAsRead({
+          type: activeConversation.type,
+          name: activeConversation.name,
+        })
+      );
     }
 
     setMessages([]);
@@ -130,12 +150,17 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
 
   useEffect(() => {
     const handleWsMessage = (res: WsResponse) => {
-      if (!activeConversation) return;
+      const currentConv = activeConversationRef.current;
+      const currentUser = activeUserRef.current;
+      if (!currentConv) return;
 
       if (
         res.event === WS_EVENTS.GET_ROOM_CHAT_MES ||
         res.event === WS_EVENTS.GET_PEOPLE_CHAT_MES
       ) {
+        if (res.event === WS_EVENTS.GET_ROOM_CHAT_MES && currentConv.type !== 1) return;
+        if (res.event === WS_EVENTS.GET_PEOPLE_CHAT_MES && currentConv.type !== 0) return;
+
         if (res.status === 'error') {
           setIsLoadingMore(false);
           setHasMore(false);
@@ -144,6 +169,14 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
 
         if (res.status === 'success') {
           console.log(`[WS] ${res.event} response:`, res);
+
+          if (
+            res.event === WS_EVENTS.GET_ROOM_CHAT_MES &&
+            res.data?.name &&
+            String(res.data.name).trim() !== currentConv.name.trim()
+          ) {
+            return;
+          }
 
           // danh sách thành viên trong phòng chat
           if (res.event === WS_EVENTS.GET_ROOM_CHAT_MES && res.data) {
@@ -186,10 +219,10 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
           let list: ChatMessageType[] = rawList.map((item: any, idx: number) => ({
             id: item.id ?? (currentPage > 1 ? `old-${currentPage}-${idx}` : idx),
             name: item.name || item.user || '',
-            to: item.to || activeConversation.name,
+            to: item.to || currentConv.name,
             mes: item.mes || item.message || '',
             createAt: item.createAt || item.time || '',
-            type: activeConversation.type,
+            type: currentConv.type,
           }));
 
           if (list.length > 1) {
@@ -244,31 +277,47 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
       if (res.event === WS_EVENTS.SEND_CHAT && res.status === 'success' && res.data) {
         const incoming = res.data;
 
-        const targetRoom = incoming.to || incoming.room || incoming.roomName;
-        const sender = incoming.name || incoming.user || incoming.from || '';
-        const receiver = incoming.to || '';
+        const targetRoom = (incoming.to || incoming.room || incoming.roomName || '').trim();
+        const sender = (incoming.name || incoming.user || incoming.from || '').trim();
+        const receiver = (incoming.to || '').trim();
+        const convName = currentConv.name.trim();
+        const me = currentUser.trim();
+
+        const isIncomingRoom =
+          incoming.type === undefined ||
+          incoming.type === 1 ||
+          incoming.type === '1' ||
+          incoming.type === 'room';
+        const isIncomingPeople =
+          incoming.type === undefined ||
+          incoming.type === 0 ||
+          incoming.type === '0' ||
+          incoming.type === 'people';
 
         const isMatchRoom =
-          activeConversation.type === 1 && targetRoom === activeConversation.name;
+          currentConv.type === 1 && isIncomingRoom && targetRoom === convName;
         const isMatchPeople =
-          activeConversation.type === 0 &&
-          ((sender === activeConversation.name && receiver === activeUser) ||
-            (sender === activeUser && receiver === activeConversation.name));
+          currentConv.type === 0 &&
+          isIncomingPeople &&
+          ((sender === convName && receiver === me) ||
+            (sender === me && receiver === convName));
 
         if (isMatchRoom || isMatchPeople) {
+          const serverId =
+            typeof incoming.id === 'number' && incoming.id > 0 ? incoming.id : undefined;
           const newMsg: ChatMessageType = {
-            id: incoming.id,
+            id: serverId,
             name: sender,
-            to: receiver || activeConversation.name,
+            to: receiver || currentConv.name,
             mes: incoming.mes || incoming.message || '',
             createAt:
               incoming.createAt ||
               incoming.time ||
               new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-            type: activeConversation.type,
+            type: currentConv.type,
           };
 
-          //chống trùng lặp tn
+          // Chống trùng lặp tn khi nhận
           setMessages((prev) => {
             const sameIdIndex = newMsg.id != null
               ? prev.findIndex((m) => m.id != null && m.id === newMsg.id)
@@ -277,8 +326,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
               return prev;
             }
 
-
-            if (sender === activeUser) {
+            if (sender === me) {
               const optimisticIndex = prev.findIndex(
                 (m) =>
                   m.id != null &&
@@ -298,14 +346,15 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
               }
             }
 
-            const isDuplicateExact = prev.some(
-              (m) =>
-                m.name === newMsg.name &&
-                m.mes === newMsg.mes &&
-                Boolean(m.createAt) &&
-                m.createAt === newMsg.createAt
-            );
-            if (isDuplicateExact) return prev;
+            if (incoming.createAt || incoming.time) {
+              const isDuplicateExact = prev.some(
+                (m) =>
+                  m.name === newMsg.name &&
+                  m.mes === newMsg.mes &&
+                  m.createAt === newMsg.createAt
+              );
+              if (isDuplicateExact) return prev;
+            }
 
             return [...prev, newMsg];
           });
@@ -317,7 +366,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
     return () => {
       ws.removeMessageListener(handleWsMessage);
     };
-  }, [activeConversation, activeUser]);
+  }, [dispatch]);
 
   if (!activeConversation) {
     return <ChatPlaceholder />;
@@ -342,6 +391,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
     };
 
     setMessages((prev) => [...prev, newMessage]);
+    setInitialUnreadCount(0);
 
     dispatch(
       upsertConversation({

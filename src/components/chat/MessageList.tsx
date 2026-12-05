@@ -48,11 +48,11 @@ export const MessageList: React.FC<MessageListProps> = ({
     }
   }, [messages.length]);
 
-  // Neo đường line phân cách ngay trong lần render đầu tiên có tin nhắn chưa đọc
-  if (
+  if (unreadCount <= 0) {
+    unreadStartKeyRef.current = null;
+  } else if (
     messages.length > 0 &&
     unreadStartKeyRef.current === null &&
-    unreadCount > 0 &&
     isInitialLoadRef.current
   ) {
     const startIndex = Math.max(0, messages.length - unreadCount);
@@ -67,7 +67,7 @@ export const MessageList: React.FC<MessageListProps> = ({
 
   const scrollToBottom = (behavior: ScrollBehavior = 'auto') => {
     const container = containerRef.current;
-    if (container) {
+    if (behavior === 'auto' && container) {
       container.scrollTop = container.scrollHeight;
     }
     bottomRef.current?.scrollIntoView({ behavior, block: 'end' });
@@ -154,7 +154,7 @@ export const MessageList: React.FC<MessageListProps> = ({
             {showUnreadDivider && (
               <div className="unread-divider" role="separator" aria-label="Tin nhắn chưa đọc">
                 <span className="unread-divider-line" />
-                <span className="unread-divider-text">Tin nhắn mới</span>
+                <span className="unread-divider-text">Tin nhắn chưa đọc</span>
                 <span className="unread-divider-line" />
               </div>
             )}
