@@ -14,7 +14,7 @@ export function RegisterForm({ onSwitchToLogin }: Props) {
     const [err, setErr] = useState("");
     const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
-
+    const [showPassword, setShowPassword] = useState(false);
     useEffect(() => {
         const onMessage = (res: WsResponse) => {
             if (res.event === "REGISTER") {
@@ -83,8 +83,7 @@ export function RegisterForm({ onSwitchToLogin }: Props) {
                 <div className="form-group">
                     <label>Mật khẩu</label>
                     <input
-                        type="password"
-                        className="form-input"
+                        type={showPassword ? "text" : "password"} className="form-input"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                     />
@@ -99,7 +98,16 @@ export function RegisterForm({ onSwitchToLogin }: Props) {
                         onChange={(e) => setConfirmPassword(e.target.value)}
                     />
                 </div>
-
+                <div style={{ marginBottom: "12px", fontSize: "13px" }}>
+                    <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                        <input
+                            type="checkbox"
+                            checked={showPassword}
+                            onChange={(e) => setShowPassword(e.target.checked)}
+                        />
+                        Hiện mật khẩu
+                    </label>
+                </div>
                 <button type="submit" disabled={loading} className="auth-button">
                     {loading ? "Đang xử lý..." : "Đăng ký"}
                 </button>
@@ -108,8 +116,8 @@ export function RegisterForm({ onSwitchToLogin }: Props) {
             <p className="auth-switch">
                 Đã có tài khoản?{" "}
                 <span onClick={onSwitchToLogin} className="auth-link">
-          Đăng nhập ngay
-        </span>
+                    Đăng nhập ngay
+                </span>
             </p>
         </div>
     );

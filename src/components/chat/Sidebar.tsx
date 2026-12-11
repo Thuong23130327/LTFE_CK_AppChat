@@ -1,15 +1,15 @@
 import React, { useEffect, useState, useRef } from 'react';
 import './Sidebar.css';
-import {IoPersonAddOutline, IoEnterOutline, IoLogOutOutline, IoAddCircleOutline} from 'react-icons/io5';
-import {ConversationItem} from './ConversationItem';
-import {DirectChatModal} from './DirectChatModal';
-import {JoinRoomModal} from './JoinRoomModal';
-import {LeaveRoomModal} from './LeaveRoomModal';
-import {CreateRoomModal} from './CreateRoomModal';
-import {ws} from '../../services/websocket';
-import {WS_EVENTS, type ConversationItemType, type WsResponse} from '../../types/chat';
-import {useAppDispatch, useAppSelector} from '../../hooks/useAppRedux';
-import {logout} from '../../store/slices/authSlice';
+import { IoPersonAddOutline, IoEnterOutline, IoLogOutOutline, IoAddCircleOutline } from 'react-icons/io5';
+import { ConversationItem } from './ConversationItem';
+import { DirectChatModal } from './DirectChatModal';
+import { JoinRoomModal } from './JoinRoomModal';
+import { LeaveRoomModal } from './LeaveRoomModal';
+import { CreateRoomModal } from './CreateRoomModal';
+import { ws } from '../../services/websocket';
+import { WS_EVENTS, type ConversationItemType, type WsResponse } from '../../types/chat';
+import { useAppDispatch, useAppSelector } from '../../hooks/useAppRedux';
+import { logout } from '../../store/slices/authSlice';
 import {
     resetChatState,
     setActiveConversation,
@@ -32,8 +32,8 @@ type FilterTab = 'all' | 'direct' | 'group' | 'unread';
 export const Sidebar: React.FC = () => {
 
     const dispatch = useAppDispatch();
-    const {username, isAuthenticated} = useAppSelector((state) => state.auth);
-    const {conversations, activeConversation, isLoadingList, roomToLeave} = useAppSelector(
+    const { username, isAuthenticated } = useAppSelector((state) => state.auth);
+    const { conversations, activeConversation, isLoadingList, roomToLeave } = useAppSelector(
         (state) => state.chat
     );
 
@@ -201,8 +201,7 @@ export const Sidebar: React.FC = () => {
     const displayName = username || 'Khách';
     const myAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=0D8ABC&color=fff`;
 
-    let style = { fontWeight: 600 };
-    return (
+    const style = { fontWeight: 600 }; return (
         <div className="sidebar-wrapper">
             <div
                 className="sidebar-header"

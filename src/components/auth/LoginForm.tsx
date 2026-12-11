@@ -10,6 +10,7 @@ interface Props {
 }
 
 export function LoginForm({ onSwitchToRegister }: Props) {
+    const [showPassword, setShowPassword] = useState(false);
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
@@ -71,11 +72,21 @@ export function LoginForm({ onSwitchToRegister }: Props) {
                 <div className="login-form-group">
                     <label>Mật khẩu</label>
                     <input
-                        type="password"
-                        className="login-input"
+                        type={showPassword ? "text" : "password"} className="login-input"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                     />
+                </div>
+
+                <div style={{ marginBottom: "12px", fontSize: "13px" }}>
+                    <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                        <input
+                            type="checkbox"
+                            checked={showPassword}
+                            onChange={(e) => setShowPassword(e.target.checked)}
+                        />
+                        Hiện mật khẩu
+                    </label>
                 </div>
 
                 <button type="submit" disabled={loading} className="login-button">
@@ -86,8 +97,8 @@ export function LoginForm({ onSwitchToRegister }: Props) {
             <p className="login-switch">
                 Chưa có tài khoản?{" "}
                 <span onClick={onSwitchToRegister} className="login-link">
-          Đăng ký
-        </span>
+                    Đăng ký
+                </span>
             </p>
         </div>
     );
