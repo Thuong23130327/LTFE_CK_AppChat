@@ -65,12 +65,39 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   const rawTime = time ?? message?.createAt ?? '';
   const displayTime = formatDisplayTime(rawTime);
   const displayName = senderName ?? message?.name ?? '';
-
+  const renderMessageContent = () => {
+    if (typeof content === 'string') {
+      const trimmed = content.trim();
+      if (/^https?:\/\/.+\.(jpg|jpeg|png|gif|webp)(\?.*)?$/i.test(trimmed)) {
+        return (
+          <img
+            src={trimmed}
+            alt="hinh anh"
+            style={{ maxWidth: '220px', borderRadius: '8px', display: 'block', cursor: 'pointer' }}
+            onClick={() => window.open(trimmed, '_blank')}
+          />
+        );
+      }
+      if (/^https?:\/\/\S+$/i.test(trimmed)) {
+        return (
+          <a
+            href={trimmed}
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: 'inherit', textDecoration: 'underline', wordBreak: 'break-all' }}
+          >
+            {trimmed}
+          </a>
+        );
+      }
+    }
+    return content;
+  };
   if (isMe) {
     return (
       <div className="message-row me">
         <div className="message-content-group me">
-          <div className="message-bubble me">{content}</div>
+          <div className="message-bubble me">{renderMessageContent()}</div>
 
           {displayTime && (
             <span className="message-time me">{displayTime}</span>
@@ -99,7 +126,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           <span className="message-sender-name">{displayName}</span>
         )}
 
-        <div className="message-bubble other">{content}</div>
+        <div className="message-bubble other">{renderMessageContent()}</div>
 
         {displayTime && (
           <span className="message-time other">{displayTime}</span>
