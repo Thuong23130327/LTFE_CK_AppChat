@@ -97,7 +97,6 @@ body.dark .mobile-back-bar {
     border-color: #444;
 }
 
-body.dark .login-container,
 body.dark .auth-container,
 body.dark .logout-modal-content {
     background-color: #222;
@@ -105,17 +104,16 @@ body.dark .logout-modal-content {
     border-color: #444;
 }
 
-body.dark .login-form-group label,
-body.dark .form-group label {
+body.dark .auth-form-group label {
     color: white;
 }
 
-body.dark .login-input,
-body.dark .form-input {
+body.dark .auth-input {
     background-color: #333;
     color: white;
     border-color: #555;
 }
+
 body.dark .chat-modal-container {
     background-color: #222;
     color: white;
@@ -150,10 +148,12 @@ body.dark .chat-modal-close-btn {
 body.dark .chat-modal-close-btn:hover {
     background-color: #333;
     color: white;
-}body.dark .chat-modal-body p,
- body.dark .chat-modal-body strong {
-     color: white !important;
- }
+}
+
+body.dark .chat-modal-body p,
+body.dark .chat-modal-body strong {
+    color: white !important;
+}
 
 body.dark .sidebar-filter-tabs {
     border-bottom-color: #444;
@@ -186,4 +186,61 @@ body.dark .unread-message {
 body.dark .leave-room-btn {
     background-color: #3a2222;
     border-color: #7f1d1d;
+}
+
+body.dark .chat-info-drawer {
+    background-color: #222;
+    border-left-color: #444;
+    color: white;
+}
+
+body.dark .chat-info-header,
+body.dark .chat-info-profile {
+    border-bottom-color: #444;
+}
+
+body.dark .chat-info-header h4,
+body.dark .chat-info-name,
+body.dark .chat-info-member-name {
+    color: white;
+}
+
+body.dark .chat-info-subtitle,
+body.dark .chat-info-section-title,
+body.dark .chat-info-close-btn {
+    color: lightgray;
+}
+
+body.dark .chat-info-close-btn:hover,
+body.dark .chat-info-member-item:hover {
+    background-color: #333;
+    color: white;
+}
+
+body.dark .unread-divider-line {
+    background-color: #444;
+}
+
+body.dark h1,
+body.dark h2,
+body.dark h3,
+body.dark h4,
+body.dark .auth-title,
+body.dark .logout-modal-content h4,
+body.dark .logout-modal-content p {
+    color: white;
+}
+
+body.dark .auth-link {
+    color: skyblue;
+}
+
+body.dark .logout-modal-overlay {
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+body.dark .logout-btn-cancel {
+    background-color: #444;
+    color: white;
+    border-color: gray;
 }

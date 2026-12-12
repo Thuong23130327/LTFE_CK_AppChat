@@ -44,26 +44,9 @@
   box-sizing: border-box;
 }
 
-.chat-header {
-  padding: 16px;
-  border-bottom: 1px solid black;
-  font-weight: bold;
+.mobile-back-bar {
+  display: none;
 }
-
-.chat-content {
-  flex: 1;
-  padding: 16px;
-  overflow-y: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.placeholder-text {
-  color: gray;
-}.mobile-back-bar {
-   display: none;
- }
 
 .mobile-back-btn {
   background: none;
@@ -100,4 +83,18 @@
     background-color: whitesmoke;
     border-bottom: 1px solid lightgray;
   }
+}
+
+.offline-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background-color: red;
+  color: white;
+  text-align: center;
+  padding: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  z-index: 2000;
 }

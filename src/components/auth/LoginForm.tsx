@@ -3,7 +3,7 @@ import { ws } from "../../services/websocket";
 import { useAppDispatch, useAppSelector } from "../../hooks/useAppRedux";
 import { loginSuccess, loginFailure } from "../../store/slices/authSlice";
 import type { WsResponse } from "../../types/chat";
-import "./LoginForm.css";
+import "./AuthForm.css";
 
 interface Props {
     onSwitchToRegister: () => void;
@@ -53,26 +53,26 @@ export function LoginForm({ onSwitchToRegister }: Props) {
     };
 
     return (
-        <div className="login-container">
-            <h2 className="login-title">Đăng nhập</h2>
+        <div className="auth-container">
+            <h2 className="auth-title">Đăng nhập</h2>
 
-            {error && <p className="login-error">{error}</p>}
+            {error && <p className="auth-error">{error}</p>}
 
             <form onSubmit={handleSubmit}>
-                <div className="login-form-group">
+                <div className="auth-form-group">
                     <label>Tên đăng nhập</label>
                     <input
                         type="text"
-                        className="login-input"
+                        className="auth-input"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                     />
                 </div>
 
-                <div className="login-form-group">
+                <div className="auth-form-group">
                     <label>Mật khẩu</label>
                     <input
-                        type={showPassword ? "text" : "password"} className="login-input"
+                        type={showPassword ? "text" : "password"} className="auth-input"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                     />
@@ -89,14 +89,14 @@ export function LoginForm({ onSwitchToRegister }: Props) {
                     </label>
                 </div>
 
-                <button type="submit" disabled={loading} className="login-button">
+                <button type="submit" disabled={loading} className="auth-button login">
                     {loading ? "Đang xử lý..." : "Đăng nhập"}
                 </button>
             </form>
 
-            <p className="login-switch">
+            <p className="auth-switch">
                 Chưa có tài khoản?{" "}
-                <span onClick={onSwitchToRegister} className="login-link">
+                <span onClick={onSwitchToRegister} className="auth-link">
                     Đăng ký
                 </span>
             </p>

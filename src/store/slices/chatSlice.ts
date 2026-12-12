@@ -76,6 +76,9 @@ export const chatSlice = createSlice({
                 ...rest,
                 id: `${rest.type}-${rest.name}`,
             };
+            const isCurrentlyActive =
+                state.activeConversation?.type === incoming.type &&
+                state.activeConversation?.name === incoming.name;
             const idx = state.conversations.findIndex(
                 (c) => c.type === incoming.type && c.name === incoming.name
             );
@@ -83,7 +86,9 @@ export const chatSlice = createSlice({
             if (idx !== -1) {
                 const existing = state.conversations[idx];
                 let unreadCount: number;
-                if (_incrementUnread) {
+                if (isCurrentlyActive) {
+                    unreadCount = 0;
+                } else if (_incrementUnread) {
                     unreadCount = (existing.unreadCount || 0) + 1;
                 } else if (incoming.unreadCount !== undefined) {
                     unreadCount = incoming.unreadCount;
@@ -99,7 +104,10 @@ export const chatSlice = createSlice({
                 state.conversations.splice(idx, 1);
                 state.conversations.unshift(merged);
             } else {
-                state.conversations.unshift(incoming);
+                state.conversations.unshift({
+                    ...incoming,
+                    unreadCount: isCurrentlyActive ? 0 : (_incrementUnread ? 1 : incoming.unreadCount || 0),
+                });
             }
         },
         markConversationAsRead: (

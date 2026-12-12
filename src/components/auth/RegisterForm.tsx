@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { ws } from "../../services/websocket";
 import type { WsResponse } from "../../types/chat";
-import "./RegisterForm.css";
+import "./AuthForm.css";
 
 interface Props {
     onSwitchToLogin: () => void;
@@ -70,30 +70,31 @@ export function RegisterForm({ onSwitchToLogin }: Props) {
             {success && <p className="auth-success">{success}</p>}
 
             <form onSubmit={handleSubmit}>
-                <div className="form-group">
+                <div className="auth-form-group">
                     <label>Tên đăng nhập</label>
                     <input
                         type="text"
-                        className="form-input"
+                        className="auth-input"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                     />
                 </div>
 
-                <div className="form-group">
+                <div className="auth-form-group">
                     <label>Mật khẩu</label>
                     <input
-                        type={showPassword ? "text" : "password"} className="form-input"
+                        type={showPassword ? "text" : "password"}
+                        className="auth-input"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                     />
                 </div>
 
-                <div className="form-group">
+                <div className="auth-form-group">
                     <label>Xác nhận mật khẩu</label>
                     <input
-                        type="password"
-                        className="form-input"
+                        type={showPassword ? "text" : "password"}
+                        className="auth-input"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                     />
