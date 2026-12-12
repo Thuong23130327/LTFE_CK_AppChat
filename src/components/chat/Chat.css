@@ -625,3 +625,61 @@
     white-space: nowrap;
     user-select: none;
 }
+
+.chat-emoji-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.chat-input-tool-btn.active {
+    background-color: #e5effa;
+    color: #0084ff;
+}
+
+.chat-input-tool-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.chat-emoji-popup {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 0;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    padding: 10px;
+    z-index: 40;
+    width: max-content;
+    max-width: calc(100vw - 40px);
+    box-sizing: border-box;
+}
+
+.chat-emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 36px);
+    gap: 4px;
+}
+
+.chat-emoji-item {
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s, transform 0.1s;
+}
+
+.chat-emoji-item:hover {
+    background-color: #f1f5f9;
+    transform: scale(1.15);
+}
