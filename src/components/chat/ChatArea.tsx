@@ -9,6 +9,7 @@ import {
   WS_EVENTS,
   type ChatMessageType,
   type ConversationItemType,
+  type PinnedMessageType,
   type WsResponse,
 } from '../../types/chat';
 import { useAppDispatch, useAppSelector } from '../../hooks/useAppRedux';
@@ -18,8 +19,17 @@ import {
   setRoomToLeave,
   upsertConversation,
 } from '../../store/slices/chatSlice';
-import { IoClose } from 'react-icons/io5';
+import { IoChevronDown, IoChevronUp, IoClose } from 'react-icons/io5';
 import { FaUser, FaUsers } from 'react-icons/fa';
+import { BsPinAngleFill } from 'react-icons/bs';
+import {
+  getConversationKey,
+  getMessagePinKey,
+  isSamePinnedMessage,
+  loadPinnedMessagesMap,
+  savePinnedMessagesMap,
+} from '../../utils/pinnedMessages';
+import { formatDisplayTime } from './MessageBubble';
 
 interface ChatAreaProps {
   activeConversation?: ConversationItemType | null;
@@ -71,6 +81,16 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [isInfoOpen, setIsInfoOpen] = useState<boolean>(false);
   const [initialUnreadCount, setInitialUnreadCount] = useState<number>(0);
+  const [pinnedMap, setPinnedMap] = useState<Record<string, PinnedMessageType[]>>(() =>
+    loadPinnedMessagesMap(activeUser)
+  );
+  const [isPinnedListOpen, setIsPinnedListOpen] = useState<boolean>(false);
+  const [jumpToPinned, setJumpToPinned] = useState<{
+    pinned: PinnedMessageType;
+    nonce: number;
+  } | null>(null);
+  const [pinNotice, setPinNotice] = useState<string | null>(null);
+  const pinNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const pageRef = useRef<number>(1);
   pageRef.current = page;
@@ -87,8 +107,23 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   const pendingOptimisticIdsRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
+    setPinnedMap(loadPinnedMessagesMap(activeUser));
+  }, [activeUser]);
+
+  useEffect(() => {
+    return () => {
+      if (pinNoticeTimerRef.current) {
+        clearTimeout(pinNoticeTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     pendingOptimisticIdsRef.current.clear();
     setIsInfoOpen(false);
+    setIsPinnedListOpen(false);
+    setJumpToPinned(null);
+    setPinNotice(null);
     const unread = activeConversation?.unreadCount ?? 0;
     setInitialUnreadCount(unread);
     if (!activeConversation) {
@@ -329,12 +364,12 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
             if (sender === me) {
               const optimisticIndex = prev.findIndex(
                 (m) =>
-                  m.id != null &&
+                  typeof m.id === 'number' &&
                   pendingOptimisticIdsRef.current.has(m.id) &&
                   m.mes === newMsg.mes
               );
               if (optimisticIndex !== -1) {
-                const tempId = prev[optimisticIndex].id!;
+                const tempId = prev[optimisticIndex].id as number;
                 pendingOptimisticIdsRef.current.delete(tempId);
                 const updated = [...prev];
                 updated[optimisticIndex] = {
@@ -371,6 +406,80 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   if (!activeConversation) {
     return <ChatPlaceholder />;
   }
+
+  const convKey = getConversationKey(activeConversation.type, activeConversation.name);
+  const activePinnedMessages = pinnedMap[convKey] ?? [];
+  const topPinnedMessage = activePinnedMessages[0] ?? null;
+
+  const updatePinnedForConversation = (nextList: PinnedMessageType[]) => {
+    setPinnedMap((prev) => {
+      const updated = { ...prev };
+      if (nextList.length === 0) {
+        delete updated[convKey];
+      } else {
+        updated[convKey] = nextList;
+      }
+      savePinnedMessagesMap(activeUser, updated);
+      return updated;
+    });
+  };
+
+  const handleTogglePinMessage = (msg: ChatMessageType) => {
+    const existingIndex = activePinnedMessages.findIndex((p) =>
+      isSamePinnedMessage(msg, p)
+    );
+    if (existingIndex !== -1) {
+      const nextList = activePinnedMessages.filter((_, idx) => idx !== existingIndex);
+      updatePinnedForConversation(nextList);
+      if (nextList.length <= 1) {
+        setIsPinnedListOpen(false);
+      }
+      return;
+    }
+
+    const newPinned: PinnedMessageType = {
+      key: `${getMessagePinKey(msg)}-${Date.now()}`,
+      id: msg.id,
+      name: msg.name,
+      mes: msg.mes,
+      createAt: msg.createAt,
+      pinnedAt: Date.now(),
+      pinnedBy: activeUser,
+    };
+    updatePinnedForConversation([newPinned, ...activePinnedMessages]);
+  };
+
+  const handleUnpinByKey = (key: string) => {
+    const nextList = activePinnedMessages.filter((p) => p.key !== key);
+    updatePinnedForConversation(nextList);
+    if (nextList.length <= 1) {
+      setIsPinnedListOpen(false);
+    }
+  };
+
+  const handleUnpinAll = () => {
+    updatePinnedForConversation([]);
+    setIsPinnedListOpen(false);
+  };
+
+  const handleJumpToPinned = (pinned: PinnedMessageType, closeDrawer = false) => {
+    setIsPinnedListOpen(false);
+    if (closeDrawer) {
+      setIsInfoOpen(false);
+    }
+    setPinNotice(null);
+    setJumpToPinned({ pinned, nonce: Date.now() });
+  };
+
+  const handleJumpNotFound = () => {
+    setPinNotice('Tin nhắn đã ghim nằm ở lịch sử cũ hơn — hãy cuộn lên để tải thêm.');
+    if (pinNoticeTimerRef.current) {
+      clearTimeout(pinNoticeTimerRef.current);
+    }
+    pinNoticeTimerRef.current = setTimeout(() => {
+      setPinNotice(null);
+    }, 3500);
+  };
 
   const handleSendMessage = (text: string) => {
     const now = new Date();
@@ -418,6 +527,113 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
         onToggleInfo={() => setIsInfoOpen((prev) => !prev)}
       />
 
+      {/* Thanh tin nhắn đã ghim */}
+      {topPinnedMessage && (
+        <div className="pinned-banner-wrapper">
+          <div className="pinned-banner">
+            <button
+              type="button"
+              className="pinned-banner-main"
+              onClick={() => handleJumpToPinned(topPinnedMessage)}
+              title="Nhấn để đi tới tin nhắn đã ghim"
+            >
+              <span className="pinned-banner-icon" aria-hidden="true">
+                <BsPinAngleFill />
+              </span>
+              <span className="pinned-banner-content">
+                <span className="pinned-banner-label">
+                  Tin nhắn đã ghim
+                  {activePinnedMessages.length > 1 && (
+                    <span className="pinned-count-badge">
+                      {activePinnedMessages.length}
+                    </span>
+                  )}
+                </span>
+                <span className="pinned-banner-preview">
+                  <strong>{topPinnedMessage.name}: </strong>
+                  {topPinnedMessage.mes}
+                </span>
+              </span>
+            </button>
+
+            <div className="pinned-banner-actions">
+              {activePinnedMessages.length > 1 && (
+                <button
+                  type="button"
+                  className="pinned-banner-btn"
+                  onClick={() => setIsPinnedListOpen((prev) => !prev)}
+                  title={isPinnedListOpen ? 'Thu gọn danh sách ghim' : 'Xem tất cả tin nhắn đã ghim'}
+                  aria-label="Xem tất cả tin nhắn đã ghim"
+                  aria-expanded={isPinnedListOpen}
+                >
+                  {isPinnedListOpen ? <IoChevronUp /> : <IoChevronDown />}
+                </button>
+              )}
+              <button
+                type="button"
+                className="pinned-banner-btn unpin"
+                onClick={() => handleUnpinByKey(topPinnedMessage.key)}
+                title="Bỏ ghim tin nhắn này"
+                aria-label="Bỏ ghim tin nhắn này"
+              >
+                <IoClose />
+              </button>
+            </div>
+          </div>
+
+          {isPinnedListOpen && activePinnedMessages.length > 1 && (
+            <div className="pinned-dropdown" role="region" aria-label="Danh sách tin nhắn đã ghim">
+              <div className="pinned-dropdown-header">
+                <span>Danh sách ghim ({activePinnedMessages.length})</span>
+                <button
+                  type="button"
+                  className="pinned-unpin-all-btn"
+                  onClick={handleUnpinAll}
+                >
+                  Bỏ ghim tất cả
+                </button>
+              </div>
+              <ul className="pinned-dropdown-list">
+                {activePinnedMessages.map((pinned) => (
+                  <li key={pinned.key} className="pinned-dropdown-item">
+                    <button
+                      type="button"
+                      className="pinned-dropdown-item-btn"
+                      onClick={() => handleJumpToPinned(pinned)}
+                    >
+                      <span className="pinned-dropdown-item-meta">
+                        <strong>{pinned.name}</strong>
+                        {pinned.createAt && (
+                          <span className="pinned-dropdown-item-time">
+                            {formatDisplayTime(pinned.createAt)}
+                          </span>
+                        )}
+                      </span>
+                      <span className="pinned-dropdown-item-text">{pinned.mes}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="pinned-dropdown-unpin-btn"
+                      onClick={() => handleUnpinByKey(pinned.key)}
+                      title="Bỏ ghim"
+                      aria-label="Bỏ ghim tin nhắn"
+                    >
+                      <IoClose />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {pinNotice && (
+            <div className="pinned-notice" role="status">
+              {pinNotice}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* MessageList */}
       <MessageList
         key={`${activeConversation.type}-${activeConversation.name}`}
@@ -427,6 +643,10 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
         hasMore={hasMore}
         isLoadingMore={isLoadingMore}
         unreadCount={initialUnreadCount}
+        pinnedMessages={activePinnedMessages}
+        onTogglePin={handleTogglePinMessage}
+        jumpToPinned={jumpToPinned}
+        onJumpNotFound={handleJumpNotFound}
       />
 
       {/* ChatInput */}
@@ -477,37 +697,90 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
               </div>
             </div>
 
-            {activeConversation.type === 1 && (
+            <div className="chat-info-scroll">
               <div className="chat-info-section">
-                <div className="chat-info-section-title">
-                  Thành viên phòng ({activeRoomMembers.length})
+                <div className="chat-info-section-header">
+                  <div className="chat-info-section-title">
+                    Tin nhắn đã ghim ({activePinnedMessages.length})
+                  </div>
+                  {activePinnedMessages.length > 0 && (
+                    <button
+                      type="button"
+                      className="chat-info-unpin-all"
+                      onClick={handleUnpinAll}
+                    >
+                      Bỏ ghim tất cả
+                    </button>
+                  )}
                 </div>
-                {activeRoomMembers.length === 0 ? (
+                {activePinnedMessages.length === 0 ? (
                   <p className="chat-info-empty">
-                    Chưa có danh sách thành viên.
+                    Chưa có tin nhắn nào được ghim.
                   </p>
                 ) : (
-                  <ul className="chat-info-member-list">
-                    {activeRoomMembers.map((member) => (
-                      <li
-                        key={`${member.id}-${member.name}`}
-                        className="chat-info-member-item"
-                      >
-                        <div className="chat-info-member-avatar">
-                          <FaUser />
-                        </div>
-                        <span className="chat-info-member-name">
-                          {member.name}
-                          {member.name === activeUser && (
-                            <span className="chat-info-member-you"> (Bạn)</span>
-                          )}
-                        </span>
+                  <ul className="chat-info-pinned-list">
+                    {activePinnedMessages.map((pinned) => (
+                      <li key={pinned.key} className="chat-info-pinned-item">
+                        <button
+                          type="button"
+                          className="chat-info-pinned-btn"
+                          onClick={() => handleJumpToPinned(pinned, true)}
+                        >
+                          <div className="chat-info-pinned-meta">
+                            <strong>{pinned.name}</strong>
+                            {pinned.createAt && (
+                              <span>{formatDisplayTime(pinned.createAt)}</span>
+                            )}
+                          </div>
+                          <div className="chat-info-pinned-text">{pinned.mes}</div>
+                        </button>
+                        <button
+                          type="button"
+                          className="chat-info-pinned-remove"
+                          onClick={() => handleUnpinByKey(pinned.key)}
+                          title="Bỏ ghim"
+                          aria-label="Bỏ ghim tin nhắn"
+                        >
+                          <IoClose />
+                        </button>
                       </li>
                     ))}
                   </ul>
                 )}
               </div>
-            )}
+
+              {activeConversation.type === 1 && (
+                <div className="chat-info-section">
+                  <div className="chat-info-section-title">
+                    Thành viên phòng ({activeRoomMembers.length})
+                  </div>
+                  {activeRoomMembers.length === 0 ? (
+                    <p className="chat-info-empty">
+                      Chưa có danh sách thành viên.
+                    </p>
+                  ) : (
+                    <ul className="chat-info-member-list">
+                      {activeRoomMembers.map((member) => (
+                        <li
+                          key={`${member.id}-${member.name}`}
+                          className="chat-info-member-item"
+                        >
+                          <div className="chat-info-member-avatar">
+                            <FaUser />
+                          </div>
+                          <span className="chat-info-member-name">
+                            {member.name}
+                            {member.name === activeUser && (
+                              <span className="chat-info-member-you"> (Bạn)</span>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
           </aside>
         </>
       )}

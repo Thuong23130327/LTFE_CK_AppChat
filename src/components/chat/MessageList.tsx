@@ -1,7 +1,8 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
-import type { ChatMessageType } from '../../types/chat';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ChatMessageType, PinnedMessageType } from '../../types/chat';
 import { MessageBubble } from './MessageBubble';
 import { BiLoaderAlt } from 'react-icons/bi';
+import { isSamePinnedMessage } from '../../utils/pinnedMessages';
 
 interface MessageListProps {
   messages: ChatMessageType[];
@@ -10,6 +11,10 @@ interface MessageListProps {
   hasMore?: boolean;
   isLoadingMore?: boolean;
   unreadCount?: number;
+  pinnedMessages?: PinnedMessageType[];
+  onTogglePin?: (message: ChatMessageType) => void;
+  jumpToPinned?: { pinned: PinnedMessageType; nonce: number } | null;
+  onJumpNotFound?: () => void;
 }
 
 const getUnreadDividerKey = (msg: ChatMessageType): string => {
@@ -31,9 +36,23 @@ export const MessageList: React.FC<MessageListProps> = ({
   hasMore = true,
   isLoadingMore = false,
   unreadCount = 0,
+  pinnedMessages = [],
+  onTogglePin,
+  jumpToPinned = null,
+  onJumpNotFound,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const messageItemRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null);
+  const messagesRef = useRef<ChatMessageType[]>(messages);
+  const onJumpNotFoundRef = useRef(onJumpNotFound);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+    onJumpNotFoundRef.current = onJumpNotFound;
+  }, [messages, onJumpNotFound]);
 
   const prevScrollHeightRef = useRef<number>(0);
   const prevScrollTopRef = useRef<number>(0);
@@ -104,6 +123,37 @@ export const MessageList: React.FC<MessageListProps> = ({
     }
   }, [messages]);
 
+  useEffect(() => {
+    if (!jumpToPinned) return;
+    const targetIdx = messagesRef.current.findIndex((msg) =>
+      isSamePinnedMessage(msg, jumpToPinned.pinned)
+    );
+    if (targetIdx === -1) {
+      onJumpNotFoundRef.current?.();
+      return;
+    }
+
+    const targetEl = messageItemRefs.current.get(targetIdx);
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setHighlightedIndex(targetIdx);
+      if (highlightTimerRef.current) {
+        clearTimeout(highlightTimerRef.current);
+      }
+      highlightTimerRef.current = setTimeout(() => {
+        setHighlightedIndex(null);
+      }, 1600);
+    }
+  }, [jumpToPinned]);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) {
+        clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleScroll = () => {
     const container = containerRef.current;
     if (!container) return;
@@ -148,9 +198,21 @@ export const MessageList: React.FC<MessageListProps> = ({
         const showUnreadDivider =
           unreadStartKeyRef.current !== null &&
           getUnreadDividerKey(msg) === unreadStartKeyRef.current;
+        const isPinned = pinnedMessages.some((p) => isSamePinnedMessage(msg, p));
+        const isHighlighted = highlightedIndex === index;
 
         return (
-          <React.Fragment key={msg.id ?? `${msg.name}-${msg.createAt}-${index}`}>
+          <div
+            key={msg.id ?? `${msg.name}-${msg.createAt}-${index}`}
+            ref={(el) => {
+              if (el) {
+                messageItemRefs.current.set(index, el);
+              } else {
+                messageItemRefs.current.delete(index);
+              }
+            }}
+            className="message-item-slot"
+          >
             {showUnreadDivider && (
               <div className="unread-divider" role="separator" aria-label="Tin nhắn chưa đọc">
                 <span className="unread-divider-line" />
@@ -162,8 +224,11 @@ export const MessageList: React.FC<MessageListProps> = ({
               message={msg}
               avatar={avatarUrl}
               isMe={isMe}
+              isPinned={isPinned}
+              isHighlighted={isHighlighted}
+              onTogglePin={onTogglePin}
             />
-          </React.Fragment>
+          </div>
         );
       })}
 
