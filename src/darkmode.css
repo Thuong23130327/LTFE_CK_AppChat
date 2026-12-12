@@ -187,3 +187,128 @@ body.dark .leave-room-btn {
     background-color: #3a2222;
     border-color: #7f1d1d;
 }
+
+/* Dark mode for Pin Message UI */
+body.dark .message-pin-btn {
+    background-color: #2c2c2c;
+    border-color: #444;
+    color: #cbd5e1;
+}
+
+body.dark .message-pin-btn:hover,
+body.dark .message-pin-btn.pinned {
+    background-color: #1e3a5f;
+    border-color: #2563eb;
+    color: #60a5fa;
+}
+
+body.dark .message-pinned-tag {
+    color: #60a5fa;
+}
+
+body.dark .pinned-banner-wrapper {
+    background-color: #222;
+    border-bottom-color: #444;
+}
+
+body.dark .pinned-banner {
+    background-color: #262626;
+}
+
+body.dark .pinned-banner-main:hover {
+    background-color: #333;
+}
+
+body.dark .pinned-banner-icon {
+    background-color: #1e3a5f;
+    color: #60a5fa;
+}
+
+body.dark .pinned-banner-label {
+    color: #60a5fa;
+}
+
+body.dark .pinned-banner-preview {
+    color: #d1d5db;
+}
+
+body.dark .pinned-banner-preview strong {
+    color: #ffffff;
+}
+
+body.dark .pinned-banner-btn {
+    color: #9ca3af;
+}
+
+body.dark .pinned-banner-btn:hover {
+    background-color: #3a3a3a;
+    color: #ffffff;
+}
+
+body.dark .pinned-banner-btn.unpin:hover {
+    background-color: #451a1a;
+    color: #f87171;
+}
+
+body.dark .pinned-dropdown {
+    background-color: #222;
+    border-bottom-color: #444;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+body.dark .pinned-dropdown-header {
+    border-bottom-color: #333;
+    color: #d1d5db;
+}
+
+body.dark .pinned-dropdown-item:hover {
+    background-color: #2d2d2d;
+}
+
+body.dark .pinned-dropdown-item-meta {
+    color: #ffffff;
+}
+
+body.dark .pinned-dropdown-item-text {
+    color: #cbd5e1;
+}
+
+body.dark .pinned-notice {
+    background-color: #3b2f13;
+    border-top-color: #78350f;
+    color: #fde68a;
+}
+
+body.dark .chat-info-drawer {
+    background-color: #222;
+    border-left-color: #444;
+    color: #ffffff;
+}
+
+body.dark .chat-info-header,
+body.dark .chat-info-profile,
+body.dark .chat-info-scroll .chat-info-section {
+    border-color: #333;
+}
+
+body.dark .chat-info-header h4,
+body.dark .chat-info-name,
+body.dark .chat-info-member-name,
+body.dark .chat-info-pinned-meta {
+    color: #ffffff;
+}
+
+body.dark .chat-info-section-title,
+body.dark .chat-info-pinned-text {
+    color: #d1d5db;
+}
+
+body.dark .chat-info-pinned-item {
+    background-color: #2c2c2c;
+    border-color: #444;
+}
+
+body.dark .chat-info-pinned-item:hover,
+body.dark .chat-info-member-item:hover {
+    background-color: #333;
+}
