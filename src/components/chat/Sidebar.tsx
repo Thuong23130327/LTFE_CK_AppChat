@@ -151,7 +151,10 @@ export const Sidebar: React.FC = () => {
                         }
                         ws.send(WS_EVENTS.GET_USER_LIST);
                     } else {
-                        alert(res.mes || 'Không thể rời phòng chat');
+                        const errMsg = res.mes?.includes('owner')
+                            ? 'Chủ phòng không thể tự rời khỏi phòng này!'
+                            : res.mes || 'Không thể rời phòng chat';
+                        alert(errMsg);
                     }
                     pendingLeaveRoomRef.current = '';
                     break;
