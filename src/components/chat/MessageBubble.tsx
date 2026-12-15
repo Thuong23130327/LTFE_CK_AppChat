@@ -72,6 +72,34 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   const rawTime = time ?? message?.createAt ?? '';
   const displayTime = formatDisplayTime(rawTime);
   const displayName = senderName ?? message?.name ?? '';
+  const renderMessageContent = () => {
+    if (typeof content === 'string') {
+      const trimmed = content.trim();
+      if (/^https?:\/\/.+\.(jpg|jpeg|png|gif|webp)(\?.*)?$/i.test(trimmed)) {
+        return (
+          <img
+            src={trimmed}
+            alt="hinh anh"
+            style={{ maxWidth: '220px', borderRadius: '8px', display: 'block', cursor: 'pointer' }}
+            onClick={() => window.open(trimmed, '_blank')}
+          />
+        );
+      }
+      if (/^https?:\/\/\S+$/i.test(trimmed)) {
+        return (
+          <a
+            href={trimmed}
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: 'inherit', textDecoration: 'underline', wordBreak: 'break-all' }}
+          >
+            {trimmed}
+          </a>
+        );
+      }
+    }
+    return content;
+  };
 
   const pinButton = message && onTogglePin && (
     <button
@@ -84,7 +112,6 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
       {isPinned ? <BsPinAngleFill /> : <BsPinAngle />}
     </button>
   );
-
   if (isMe) {
     return (
       <div className={`message-row me ${isHighlighted ? 'highlighted' : ''}`}>
@@ -92,7 +119,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           <div className="message-bubble-line me">
             {pinButton}
             <div className={`message-bubble me ${isPinned ? 'is-pinned' : ''}`}>
-              {content}
+              {renderMessageContent()}
             </div>
           </div>
 
@@ -132,7 +159,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
 
         <div className="message-bubble-line other">
           <div className={`message-bubble other ${isPinned ? 'is-pinned' : ''}`}>
-            {content}
+            {renderMessageContent()}
           </div>
           {pinButton}
         </div>

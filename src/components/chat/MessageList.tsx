@@ -22,13 +22,6 @@ const getUnreadDividerKey = (msg: ChatMessageType): string => {
   return `${msg.name}-${msg.createAt}-${msg.mes}`;
 };
 
-const AVATAR_MAP: Record<string, string> = {
-  'Nguyễn Hoài Thương': 'https://i.pravatar.cc/150?u=2',
-  'Tiểu Yến': 'https://i.pravatar.cc/150?u=3',
-  'Tấn Phát': 'https://i.pravatar.cc/150?u=phat',
-  'abc': 'https://i.pravatar.cc/150?u=4',
-};
-
 export const MessageList: React.FC<MessageListProps> = ({
   messages = [],
   currentUsername = 'Tiểu Yến',
@@ -190,9 +183,7 @@ export const MessageList: React.FC<MessageListProps> = ({
       )}
 
       {messages.map((msg, index) => {
-        const avatarUrl =
-          AVATAR_MAP[msg.name] ||
-          `https://ui-avatars.com/api/?name=${encodeURIComponent(msg.name)}&background=random`;
+        const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(msg.name)}&background=random`;
 
         const isMe = currentUsername ? msg.name === currentUsername : false;
         const showUnreadDivider =

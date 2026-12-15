@@ -3,13 +3,14 @@ import { ws } from "../../services/websocket";
 import { useAppDispatch, useAppSelector } from "../../hooks/useAppRedux";
 import { loginSuccess, loginFailure } from "../../store/slices/authSlice";
 import type { WsResponse } from "../../types/chat";
-import "./LoginForm.css";
+import "./AuthForm.css";
 
 interface Props {
     onSwitchToRegister: () => void;
 }
 
 export function LoginForm({ onSwitchToRegister }: Props) {
+    const [showPassword, setShowPassword] = useState(false);
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
@@ -52,42 +53,52 @@ export function LoginForm({ onSwitchToRegister }: Props) {
     };
 
     return (
-        <div className="login-container">
-            <h2 className="login-title">Đăng nhập</h2>
+        <div className="auth-container">
+            <h2 className="auth-title">Đăng nhập</h2>
 
-            {error && <p className="login-error">{error}</p>}
+            {error && <p className="auth-error">{error}</p>}
 
             <form onSubmit={handleSubmit}>
-                <div className="login-form-group">
+                <div className="auth-form-group">
                     <label>Tên đăng nhập</label>
                     <input
                         type="text"
-                        className="login-input"
+                        className="auth-input"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                     />
                 </div>
 
-                <div className="login-form-group">
+                <div className="auth-form-group">
                     <label>Mật khẩu</label>
                     <input
-                        type="password"
-                        className="login-input"
+                        type={showPassword ? "text" : "password"} className="auth-input"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                     />
                 </div>
 
-                <button type="submit" disabled={loading} className="login-button">
+                <div style={{ marginBottom: "12px", fontSize: "13px" }}>
+                    <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                        <input
+                            type="checkbox"
+                            checked={showPassword}
+                            onChange={(e) => setShowPassword(e.target.checked)}
+                        />
+                        Hiện mật khẩu
+                    </label>
+                </div>
+
+                <button type="submit" disabled={loading} className="auth-button login">
                     {loading ? "Đang xử lý..." : "Đăng nhập"}
                 </button>
             </form>
 
-            <p className="login-switch">
+            <p className="auth-switch">
                 Chưa có tài khoản?{" "}
-                <span onClick={onSwitchToRegister} className="login-link">
-          Đăng ký
-        </span>
+                <span onClick={onSwitchToRegister} className="auth-link">
+                    Đăng ký
+                </span>
             </p>
         </div>
     );
