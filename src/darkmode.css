@@ -194,22 +194,18 @@ body.dark .chat-info-scroll .chat-info-section {
     border-color: #333;
 }
 
-/* Dark mode for Pin Message UI */
 body.dark .message-pin-btn {
-    background-color: #2c2c2c;
-    border-color: #444;
-    color: #cbd5e1;
+    background-color: transparent;
+    color: lightgray;
 }
 
 body.dark .message-pin-btn:hover,
 body.dark .message-pin-btn.pinned {
-    background-color: #1e3a5f;
-    border-color: #2563eb;
-    color: #60a5fa;
+    color: white;
 }
 
 body.dark .message-pinned-tag {
-    color: #60a5fa;
+    color: lightgray;
 }
 
 body.dark .pinned-banner-wrapper {
@@ -226,12 +222,17 @@ body.dark .pinned-banner-main:hover {
 }
 
 body.dark .pinned-banner-icon {
-    background-color: #1e3a5f;
-    color: #60a5fa;
+    background-color: transparent;
+    color: lightgray;
 }
 
 body.dark .pinned-banner-label {
-    color: #60a5fa;
+    color: white;
+}
+
+body.dark .pinned-count-badge {
+    background-color: #444;
+    color: white;
 }
 
 body.dark .pinned-banner-preview {
@@ -372,4 +373,61 @@ body.dark .mobile-back-bar {
 
 body.dark .mobile-back-btn {
     color: #60a5fa;
+}
+
+body.dark .pin-replace-desc {
+    color: lightgray !important;
+}
+
+body.dark .pin-replace-new-box {
+    background-color: #2c2c2c;
+    border-color: #555;
+}
+
+body.dark .pin-replace-new-label {
+    color: lightgray;
+}
+
+body.dark .pin-replace-new-text {
+    color: white;
+}
+
+body.dark .pin-replace-item {
+    background-color: #2c2c2c;
+    border-color: #444;
+}
+
+body.dark .pin-replace-item:hover {
+    background-color: #363636;
+}
+
+body.dark .pin-replace-item.selected {
+    background-color: #3d3d3d;
+    border-color: white;
+}
+
+body.dark .pin-replace-item-meta {
+    color: white;
+}
+
+body.dark .pin-replace-item-text {
+    color: lightgray;
+}
+
+body.dark .chat-emoji-popup {
+    background-color: #262626;
+    border-color: #444;
+}
+
+body.dark .chat-emoji-category-title {
+    color: lightgray;
+}
+
+body.dark .chat-emoji-item:hover,
+body.dark .chat-emoji-tab:hover {
+    background-color: #383838;
+}
+
+body.dark .chat-emoji-tabs {
+    border-top-color: #444;
 }

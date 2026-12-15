@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { ws } from "../services/websocket";
 import { useAppDispatch } from "./useAppRedux";
-import { loginSuccess, logout, setCheckingAuth } from "../store/slices/authSlice";
+import { loginFailure, loginSuccess, logout, setCheckingAuth } from "../store/slices/authSlice";
 import type { WsResponse } from "../types/chat";
 
 export function useAuthInit() {
@@ -16,8 +16,22 @@ export function useAuthInit() {
             return;
         }
 
+        let settled = false;
+
+        const timeoutTimer = setTimeout(() => {
+            if (!settled) {
+                settled = true;
+                dispatch(loginFailure("Không thể tự động kết nối lại, vui lòng đăng nhập lại"));
+            }
+        }, 6000);
+
         const onMessage = (res: WsResponse) => {
+            if (settled) return;
+
             if (res.event === "RE_LOGIN") {
+                settled = true;
+                clearTimeout(timeoutTimer);
+
                 if (res.status === "success" && res.data) {
                     const username = localStorage.getItem("username") || "";
                     const newCode = res.data.RE_LOGIN_CODE;
@@ -37,17 +51,27 @@ export function useAuthInit() {
                     localStorage.removeItem("reLoginCode");
                     dispatch(logout());
                 }
+            } else if (res.event === "AUTH" && res.status === "error") {
+                settled = true;
+                clearTimeout(timeoutTimer);
+                localStorage.removeItem("username");
+                localStorage.removeItem("reLoginCode");
+                dispatch(logout());
             }
         };
 
         ws.addMessageListener(onMessage);
 
-        ws.send("RE_LOGIN", {
-            user: savedUser,
-            code: savedCode,
-        });
+        const sendTimer = setTimeout(() => {
+            ws.send("RE_LOGIN", {
+                user: savedUser,
+                code: savedCode,
+            });
+        }, 0);
 
         return () => {
+            clearTimeout(sendTimer);
+            clearTimeout(timeoutTimer);
             ws.removeMessageListener(onMessage);
         };
     }, [dispatch]);

@@ -10,6 +10,7 @@ import {
     IoSunnyOutline,
 } from 'react-icons/io5';
 import { ConversationItem } from './ConversationItem';
+import { isImageMessageUrl } from './MessageBubble';
 import { DirectChatModal } from './DirectChatModal';
 import { JoinRoomModal } from './JoinRoomModal';
 import { LeaveRoomModal } from './LeaveRoomModal';
@@ -124,11 +125,12 @@ export const Sidebar: React.FC = () => {
                     if (res.status === 'success' && res.data) {
                         const msg = res.data;
                         const isRoom = msg.type === 1 || msg.type === '1' || msg.type === 'room';
+                        const senderName = String(msg.name || msg.user || msg.from || '').trim();
                         const convName = isRoom
                             ? (msg.to || msg.room || msg.roomName)
-                            : msg.name === username
+                            : senderName === username
                                 ? msg.to
-                                : msg.name;
+                                : senderName;
 
                         if (convName) {
                             const now = new Date();
@@ -137,23 +139,23 @@ export const Sidebar: React.FC = () => {
                                 : `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
                             const convType: 0 | 1 = isRoom ? 1 : 0;
-                            const isFromMe = msg.name === username;
+                            const isFromMe = senderName === username;
                             const isCurrentlyActive =
                                 activeConversation?.name === convName &&
                                 activeConversation?.type === convType;
 
-                            // Lấy unreadCount hiện tại từ conversations (closure không cập nhật được nên dùng thêm biến)
-                            // unreadCount sẽ được xử lý trong upsertConversation dựa vào payload
                             const shouldIncrement = !isFromMe && !isCurrentlyActive;
+                            const rawText = msg.mes || msg.message || '';
+                            const previewMessage = isImageMessageUrl(rawText)
+                                ? (isFromMe ? 'Bạn đã gửi 1 ảnh' : `${senderName || convName} đã gửi 1 ảnh`)
+                                : rawText;
 
                             dispatch(
                                 upsertConversation({
                                     name: convName,
                                     type: convType,
-                                    lastMessage: msg.mes || msg.message,
+                                    lastMessage: previewMessage,
                                     actionTime: formattedTime,
-                                    // Truyền undefined để upsertConversation tự giữ unreadCount cũ nếu isFromMe
-                                    // Truyền -1 như signal "increment" - sẽ handle ở reducer
                                     unreadCount: shouldIncrement ? undefined : 0,
                                     _incrementUnread: shouldIncrement,
                                 } as any)
