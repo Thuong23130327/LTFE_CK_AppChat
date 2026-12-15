@@ -626,6 +626,130 @@
     user-select: none;
 }
 
+.chat-emoji-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.chat-input-tool-btn.active {
+    background-color: #e5effa;
+    color: #0084ff;
+}
+
+.chat-input-tool-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.chat-emoji-popup {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 0;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+    padding: 10px 10px 6px;
+    z-index: 40;
+    width: max-content;
+    max-width: calc(100vw - 40px);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.chat-emoji-category-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+    padding: 0 2px;
+}
+
+.chat-emoji-grid-scroll {
+    max-height: 170px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.chat-emoji-grid-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+
+.chat-emoji-grid-scroll::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 4px;
+}
+
+.chat-emoji-empty {
+    text-align: center;
+    font-size: 12.5px;
+    color: #94a3b8;
+    padding: 20px 8px;
+}
+
+.chat-emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 34px);
+    gap: 3px;
+}
+
+.chat-emoji-item {
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s, transform 0.1s;
+}
+
+.chat-emoji-item:hover {
+    background-color: #f1f5f9;
+    transform: scale(1.15);
+}
+
+.chat-emoji-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #e5e7eb;
+    padding-top: 6px;
+    gap: 2px;
+}
+
+.chat-emoji-tab {
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #6b7280;
+    font-size: 17px;
+    width: 34px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.chat-emoji-tab:hover {
+    background-color: #f3f4f6;
+    color: #111827;
+}
+
+.chat-emoji-tab.active {
+    background-color: #e5effa;
+    color: #0084ff;
+}
+
 /* Pin Message UI */
 .message-item-slot {
     display: flex;
