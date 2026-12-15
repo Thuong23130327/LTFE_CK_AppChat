@@ -1,6 +1,14 @@
 import React, { useEffect, useState, useRef } from 'react';
 import './Sidebar.css';
-import { IoPersonAddOutline, IoEnterOutline, IoLogOutOutline, IoAddCircleOutline } from 'react-icons/io5';
+import {
+    IoPersonAddOutline,
+    IoEnterOutline,
+    IoLogOutOutline,
+    IoAddCircleOutline,
+    IoEllipsisVertical,
+    IoMoonOutline,
+    IoSunnyOutline,
+} from 'react-icons/io5';
 import { ConversationItem } from './ConversationItem';
 import { DirectChatModal } from './DirectChatModal';
 import { JoinRoomModal } from './JoinRoomModal';
@@ -44,8 +52,21 @@ export const Sidebar: React.FC = () => {
     const [isCreateRoomModalOpen, setIsCreateRoomModalOpen] = useState(false);
     const [isLeavingRoom, setIsLeavingRoom] = useState(false);
     const [activeTab, setActiveTab] = useState<FilterTab>('all');
+    const [isActionsMenuOpen, setIsActionsMenuOpen] = useState(false);
     const checkQueueRef = useRef<string[]>([]);
     const pendingLeaveRoomRef = useRef<string>('');
+    const actionsMenuRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        if (!isActionsMenuOpen) return;
+        const handleClickOutside = (e: MouseEvent) => {
+            if (actionsMenuRef.current && !actionsMenuRef.current.contains(e.target as Node)) {
+                setIsActionsMenuOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [isActionsMenuOpen]);
 
     const checkUserOnline = (targetUser: string) => {
         checkQueueRef.current.push(targetUser);
@@ -198,6 +219,14 @@ export const Sidebar: React.FC = () => {
         dispatch(setRoomToLeave(null));
     };
 
+    const handleToggleThemeFromMenu = () => {
+        const nextDark = !document.body.classList.contains('dark');
+        document.body.classList.toggle('dark', nextDark);
+        localStorage.setItem('darkMode', String(nextDark));
+        setIsActionsMenuOpen(false);
+    };
+
+    const isDarkNow = typeof document !== 'undefined' && document.body.classList.contains('dark');
     const displayName = username || 'Khách';
     const myAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=0D8ABC&color=fff`;
 
@@ -205,55 +234,136 @@ export const Sidebar: React.FC = () => {
         <div className="sidebar-wrapper">
             <div
                 className="sidebar-header"
-                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div className="current-user" style={{ display: 'flex', alignItems: 'center' }}>
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <div className="current-user" style={{ display: 'flex', alignItems: 'center', minWidth: 0, flex: 1 }}>
                     <img src={myAvatar} alt="My Avatar" className="avatar-small" />
-                    <div style={{ marginLeft: '8px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                        <span className="username" style={style}>
+                    <div style={{ marginLeft: '8px', display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+                        <span
+                            className="username"
+                            style={{ ...style, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                            title={displayName}
+                        >
                             {displayName}
                         </span>
                         <ConnectionBadge />
                     </div>
                 </div>
                 <div className="sidebar-actions">
-                    <button
-                        type="button"
-                        className="sidebar-action-btn"
-                        title="Bắt đầu chat 1-1"
-                        onClick={() => setIsDirectChatModalOpen(true)}
-                        aria-label="Bắt đầu chat 1-1"
-                    >
-                        <IoPersonAddOutline />
-                    </button>
-                    <button
-                        type="button"
-                        className="sidebar-action-btn"
-                        title="Tham gia phòng"
-                        onClick={() => setIsJoinRoomModalOpen(true)}
-                        aria-label="Tham gia phòng"
-                    >
-                        <IoEnterOutline />
-                    </button>
-                    <button
-                        type="button"
-                        className="sidebar-action-btn"
-                        title="Tạo phòng mới"
-                        onClick={() => setIsCreateRoomModalOpen(true)}
-                        aria-label="Tạo phòng mới"
-                    >
-                        <IoAddCircleOutline />
-                    </button>
-                    <ThemeToggle />
-                    <button
-                        type="button"
-                        className="sidebar-action-btn logout"
-                        title="Đăng xuất"
-                        onClick={() => setShowLogoutModal(true)}
-                        aria-label="Đăng xuất"
-                    >
-                        <IoLogOutOutline />
+                    <div className="sidebar-actions-inline">
+                        <button
+                            type="button"
+                            className="sidebar-action-btn"
+                            title="Bắt đầu chat 1-1"
+                            onClick={() => setIsDirectChatModalOpen(true)}
+                            aria-label="Bắt đầu chat 1-1"
+                        >
+                            <IoPersonAddOutline />
+                        </button>
+                        <button
+                            type="button"
+                            className="sidebar-action-btn"
+                            title="Tham gia phòng"
+                            onClick={() => setIsJoinRoomModalOpen(true)}
+                            aria-label="Tham gia phòng"
+                        >
+                            <IoEnterOutline />
+                        </button>
+                        <button
+                            type="button"
+                            className="sidebar-action-btn"
+                            title="Tạo phòng mới"
+                            onClick={() => setIsCreateRoomModalOpen(true)}
+                            aria-label="Tạo phòng mới"
+                        >
+                            <IoAddCircleOutline />
+                        </button>
+                        <ThemeToggle />
+                        <button
+                            type="button"
+                            className="sidebar-action-btn logout"
+                            title="Đăng xuất"
+                            onClick={() => setShowLogoutModal(true)}
+                            aria-label="Đăng xuất"
+                        >
+                            <IoLogOutOutline />
+                        </button>
+                    </div>
 
-                    </button>
+                    {/* Menu 3 chấm khi màn hình hẹp không đủ chỗ cho 5 nút */}
+                    <div className="sidebar-actions-more" ref={actionsMenuRef}>
+                        <button
+                            type="button"
+                            className={`sidebar-action-btn ${isActionsMenuOpen ? 'active' : ''}`}
+                            title="Menu thao tác"
+                            aria-label="Menu thao tác"
+                            aria-expanded={isActionsMenuOpen}
+                            onClick={() => setIsActionsMenuOpen((prev) => !prev)}
+                        >
+                            <IoEllipsisVertical />
+                        </button>
+
+                        {isActionsMenuOpen && (
+                            <div className="sidebar-more-menu" role="menu">
+                                <button
+                                    type="button"
+                                    className="sidebar-more-item"
+                                    role="menuitem"
+                                    onClick={() => {
+                                        setIsActionsMenuOpen(false);
+                                        setIsDirectChatModalOpen(true);
+                                    }}
+                                >
+                                    <IoPersonAddOutline />
+                                    <span>Nhắn tin mới</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className="sidebar-more-item"
+                                    role="menuitem"
+                                    onClick={() => {
+                                        setIsActionsMenuOpen(false);
+                                        setIsJoinRoomModalOpen(true);
+                                    }}
+                                >
+                                    <IoEnterOutline />
+                                    <span>Tham gia phòng</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className="sidebar-more-item"
+                                    role="menuitem"
+                                    onClick={() => {
+                                        setIsActionsMenuOpen(false);
+                                        setIsCreateRoomModalOpen(true);
+                                    }}
+                                >
+                                    <IoAddCircleOutline />
+                                    <span>Tạo phòng mới</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className="sidebar-more-item"
+                                    role="menuitem"
+                                    onClick={handleToggleThemeFromMenu}
+                                >
+                                    {isDarkNow ? <IoSunnyOutline /> : <IoMoonOutline />}
+                                    <span>{isDarkNow ? 'Chế độ sáng' : 'Chế độ tối'}</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className="sidebar-more-item logout"
+                                    role="menuitem"
+                                    onClick={() => {
+                                        setIsActionsMenuOpen(false);
+                                        setShowLogoutModal(true);
+                                    }}
+                                >
+                                    <IoLogOutOutline />
+                                    <span>Đăng xuất</span>
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
 

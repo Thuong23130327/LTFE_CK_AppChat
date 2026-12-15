@@ -4,6 +4,7 @@ import { ChatHeader } from './ChatHeader';
 import { MessageList } from './MessageList';
 import { ChatInput } from './ChatInput';
 import { ChatPlaceholder } from './ChatPlaceholder';
+import { decodeUnsupportedEmojis } from './MessageBubble';
 import { ws } from '../../services/websocket';
 import {
   WS_EVENTS,
@@ -506,7 +507,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
       upsertConversation({
         name: activeConversation.name,
         type: activeConversation.type,
-        lastMessage: text,
+        lastMessage: decodeUnsupportedEmojis(text),
         actionTime: formattedLocalTime,
         avatar: activeConversation.avatar,
         isOnline: activeConversation.isOnline,
@@ -551,7 +552,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                 </span>
                 <span className="pinned-banner-preview">
                   <strong>{topPinnedMessage.name}: </strong>
-                  {topPinnedMessage.mes}
+                  {decodeUnsupportedEmojis(topPinnedMessage.mes)}
                 </span>
               </span>
             </button>
@@ -609,7 +610,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                           </span>
                         )}
                       </span>
-                      <span className="pinned-dropdown-item-text">{pinned.mes}</span>
+                      <span className="pinned-dropdown-item-text">{decodeUnsupportedEmojis(pinned.mes)}</span>
                     </button>
                     <button
                       type="button"
@@ -732,7 +733,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                               <span>{formatDisplayTime(pinned.createAt)}</span>
                             )}
                           </div>
-                          <div className="chat-info-pinned-text">{pinned.mes}</div>
+                          <div className="chat-info-pinned-text">{decodeUnsupportedEmojis(pinned.mes)}</div>
                         </button>
                         <button
                           type="button"
