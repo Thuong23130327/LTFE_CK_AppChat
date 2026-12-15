@@ -749,3 +749,487 @@
     background-color: #e5effa;
     color: #0084ff;
 }
+
+/* Pin Message UI */
+.message-item-slot {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.message-bubble-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+}
+
+.message-bubble-line.me {
+    justify-content: flex-end;
+}
+
+.message-bubble-line.other {
+    justify-content: flex-start;
+}
+
+.message-pin-btn {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #64748b;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    cursor: pointer;
+    flex-shrink: 0;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 0.15s ease, transform 0.15s ease, color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.message-row:hover .message-pin-btn,
+.message-row:focus-within .message-pin-btn,
+.message-pin-btn.pinned {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.message-pin-btn:hover {
+    background-color: #eff6ff;
+    border-color: #bfdbfe;
+    color: #0084ff;
+}
+
+.message-pin-btn.pinned {
+    color: #0084ff;
+    background-color: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+@media (hover: none) {
+    .message-pin-btn {
+        opacity: 0.7;
+        transform: scale(1);
+    }
+}
+
+.message-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.message-meta-row .message-time {
+    margin-top: 0;
+}
+
+.message-meta-row.me {
+    justify-content: flex-end;
+}
+
+.message-meta-row.other {
+    justify-content: flex-start;
+}
+
+.message-pinned-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #0084ff;
+    user-select: none;
+}
+
+.message-row.highlighted .message-bubble {
+    animation: pinJumpHighlight 1.6s ease;
+}
+
+@keyframes pinJumpHighlight {
+    0% {
+        box-shadow: 0 0 0 3px rgba(0, 132, 255, 0.55);
+        transform: scale(1.015);
+    }
+    50% {
+        box-shadow: 0 0 0 5px rgba(0, 132, 255, 0.25);
+    }
+    100% {
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        transform: scale(1);
+    }
+}
+
+/* Pinned Banner */
+.pinned-banner-wrapper {
+    position: relative;
+    flex-shrink: 0;
+    z-index: 9;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.pinned-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 16px;
+    background-color: #f8fafc;
+}
+
+.pinned-banner-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: none;
+    padding: 2px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.15s ease;
+}
+
+.pinned-banner-main:hover {
+    background-color: #eef2f6;
+}
+
+.pinned-banner-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background-color: #e5effa;
+    color: #0084ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.pinned-banner-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.pinned-banner-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #0084ff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pinned-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background-color: #0084ff;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.pinned-banner-preview {
+    font-size: 13px;
+    color: #334155;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pinned-banner-preview strong {
+    color: #0f172a;
+    font-weight: 600;
+}
+
+.pinned-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.pinned-banner-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pinned-banner-btn:hover {
+    background-color: #e2e8f0;
+    color: #0f172a;
+}
+
+.pinned-banner-btn.unpin:hover {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.pinned-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    z-index: 15;
+    max-height: 280px;
+    display: flex;
+    flex-direction: column;
+}
+
+.pinned-dropdown-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.pinned-unpin-all-btn {
+    background: none;
+    border: none;
+    color: #ef4444;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.pinned-unpin-all-btn:hover {
+    background-color: #fef2f2;
+}
+
+.pinned-dropdown-list {
+    list-style: none;
+    margin: 0;
+    padding: 6px 8px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pinned-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 8px;
+    transition: background-color 0.15s ease;
+}
+
+.pinned-dropdown-item:hover {
+    background-color: #f8fafc;
+}
+
+.pinned-dropdown-item-btn {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: none;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.pinned-dropdown-item-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: #0f172a;
+}
+
+.pinned-dropdown-item-time {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.pinned-dropdown-item-text {
+    font-size: 13px;
+    color: #475569;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pinned-dropdown-unpin-btn {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    width: 28px;
+    height: 28px;
+    margin-right: 6px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 16px;
+}
+
+.pinned-dropdown-unpin-btn:hover {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.pinned-notice {
+    padding: 6px 16px;
+    font-size: 12px;
+    color: #92400e;
+    background-color: #fffbeb;
+    border-top: 1px solid #fde68a;
+}
+
+/* Chat Info Drawer Pinned Section */
+.chat-info-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-info-scroll .chat-info-section {
+    flex: 0 0 auto;
+    overflow-y: visible;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.chat-info-scroll .chat-info-section:last-child {
+    border-bottom: none;
+}
+
+.chat-info-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.chat-info-section-header .chat-info-section-title {
+    margin-bottom: 0;
+}
+
+.chat-info-unpin-all {
+    background: none;
+    border: none;
+    color: #ef4444;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.chat-info-unpin-all:hover {
+    background-color: #fef2f2;
+}
+
+.chat-info-pinned-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.chat-info-pinned-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    transition: background-color 0.15s ease;
+}
+
+.chat-info-pinned-item:hover {
+    background-color: #f1f5f9;
+}
+
+.chat-info-pinned-btn {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: none;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.chat-info-pinned-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #0f172a;
+    margin-bottom: 2px;
+}
+
+.chat-info-pinned-meta span {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.chat-info-pinned-text {
+    font-size: 12.5px;
+    color: #475569;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chat-info-pinned-remove {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    width: 26px;
+    height: 26px;
+    margin-right: 4px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.chat-info-pinned-remove:hover {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
