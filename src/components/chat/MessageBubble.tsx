@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ChatMessageType } from '../../types/chat';
 import { FaUser } from 'react-icons/fa';
+import { BsPinAngle, BsPinAngleFill } from 'react-icons/bs';
 
 export interface MessageBubbleProps {
   message?: ChatMessageType;
@@ -9,6 +10,9 @@ export interface MessageBubbleProps {
   senderName?: string;
   avatar?: string;
   isMe?: boolean;
+  isPinned?: boolean;
+  isHighlighted?: boolean;
+  onTogglePin?: (message: ChatMessageType) => void;
   children?: React.ReactNode;
 }
 
@@ -59,6 +63,9 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   senderName,
   avatar,
   isMe = false,
+  isPinned = false,
+  isHighlighted = false,
+  onTogglePin,
   children,
 }) => {
   const content = children ?? text ?? message?.mes ?? '';
@@ -93,22 +100,46 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
     }
     return content;
   };
+
+  const pinButton = message && onTogglePin && (
+    <button
+      type="button"
+      className={`message-pin-btn ${isPinned ? 'pinned' : ''}`}
+      onClick={() => onTogglePin(message)}
+      title={isPinned ? 'Bỏ ghim tin nhắn' : 'Ghim tin nhắn'}
+      aria-label={isPinned ? 'Bỏ ghim tin nhắn' : 'Ghim tin nhắn'}
+    >
+      {isPinned ? <BsPinAngleFill /> : <BsPinAngle />}
+    </button>
+  );
   if (isMe) {
     return (
-      <div className="message-row me">
+      <div className={`message-row me ${isHighlighted ? 'highlighted' : ''}`}>
         <div className="message-content-group me">
-          <div className="message-bubble me">{renderMessageContent()}</div>
+          <div className="message-bubble-line me">
+            {pinButton}
+            <div className={`message-bubble me ${isPinned ? 'is-pinned' : ''}`}>
+              {renderMessageContent()}
+            </div>
+          </div>
 
-          {displayTime && (
-            <span className="message-time me">{displayTime}</span>
-          )}
+          <div className="message-meta-row me">
+            {isPinned && (
+              <span className="message-pinned-tag" title="Tin nhắn đã ghim">
+                <BsPinAngleFill /> Đã ghim
+              </span>
+            )}
+            {displayTime && (
+              <span className="message-time me">{displayTime}</span>
+            )}
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="message-row other">
+    <div className={`message-row other ${isHighlighted ? 'highlighted' : ''}`}>
       {avatar ? (
         <img
           src={avatar}
@@ -126,11 +157,23 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           <span className="message-sender-name">{displayName}</span>
         )}
 
-        <div className="message-bubble other">{renderMessageContent()}</div>
+        <div className="message-bubble-line other">
+          <div className={`message-bubble other ${isPinned ? 'is-pinned' : ''}`}>
+            {renderMessageContent()}
+          </div>
+          {pinButton}
+        </div>
 
-        {displayTime && (
-          <span className="message-time other">{displayTime}</span>
-        )}
+        <div className="message-meta-row other">
+          {displayTime && (
+            <span className="message-time other">{displayTime}</span>
+          )}
+          {isPinned && (
+            <span className="message-pinned-tag" title="Tin nhắn đã ghim">
+              <BsPinAngleFill /> Đã ghim
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -40,12 +40,22 @@ export interface RoomMemberType {
 }
 
 export interface ChatMessageType {
-    id?: number;
+    id?: number | string;
     name: string;
     to: string;
     mes: string;
     createAt?: string;
     type: 0 | 1;
+}
+
+export interface PinnedMessageType {
+    key: string;
+    id?: number | string;
+    name: string;
+    mes: string;
+    createAt?: string;
+    pinnedAt: number;
+    pinnedBy: string;
 }
 
 export const WS_EVENTS = {
