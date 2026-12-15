@@ -344,3 +344,32 @@ body.dark .logout-btn-cancel {
     color: white;
     border-color: gray;
 }
+
+body.dark .sidebar-more-menu {
+    background-color: #262626;
+    border-color: #444;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+body.dark .sidebar-more-item {
+    color: #e5e7eb;
+}
+
+body.dark .sidebar-more-item:hover {
+    background-color: #333;
+    color: #ffffff;
+}
+
+body.dark .sidebar-more-item.logout:hover {
+    background-color: #451a1a;
+    color: #f87171;
+}
+
+body.dark .mobile-back-bar {
+    background-color: #1e1e1e;
+    border-bottom-color: #333;
+}
+
+body.dark .mobile-back-btn {
+    color: #60a5fa;
+}

@@ -3,7 +3,6 @@ import {
   IoAirplaneOutline,
   IoBulbOutline,
   IoFastFoodOutline,
-  IoFlagOutline,
   IoFootballOutline,
   IoHeartOutline,
   IoPawOutline,
@@ -14,6 +13,7 @@ import { BsEmojiSmile, BsImage } from 'react-icons/bs';
 import { ws } from '../../services/websocket';
 import { useAppSelector } from '../../hooks/useAppRedux';
 import type { ConversationItemType } from '../../types/chat';
+import { encodeUnsupportedEmojis } from './MessageBubble';
 
 interface EmojiCategory {
   id: string;
@@ -88,15 +88,6 @@ const EMOJI_CATEGORIES: EmojiCategory[] = [
     emojis: [
       '👍', '👎', '👏', '🙏', '🤝', '✌️', '❤️', '🧡',
       '💙', '💔', '🔥', '✨', '🎉', '💯', '✅', '👀',
-    ],
-  },
-  {
-    id: 'flags',
-    label: 'Cờ',
-    icon: <IoFlagOutline />,
-    emojis: [
-      '🇻🇳', '🇺🇸', '🇬🇧', '🇯🇵', '🇰🇷', '🇫🇷', '🇩🇪', '🇨🇦',
-      '🇦🇺', '🇸🇬', '🇹🇭', '🏁',
     ],
   },
 ];
@@ -248,14 +239,16 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     const trimmed = text.trim();
     if (!trimmed || disabled || !activeConversation) return;
 
+    const safeMes = encodeUnsupportedEmojis(trimmed);
+
     ws.send("SEND_CHAT", {
       type: activeConversation.type === 1 ? "room" : "people",
       to: activeConversation.name,
-      mes: trimmed,
+      mes: safeMes,
     });
 
     if (onSendMessage) {
-      onSendMessage(trimmed);
+      onSendMessage(safeMes);
     }
 
     // clear sau khi gửi

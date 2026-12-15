@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ConversationItemType } from '../../types/chat';
+import { decodeUnsupportedEmojis } from './MessageBubble';
 
 interface Props {
     data: ConversationItemType;
@@ -17,8 +18,9 @@ export const ConversationItem: React.FC<Props> = ({
     const avatarUrl =
         data.avatar ||
         `https://ui-avatars.com/api/?name=${encodeURIComponent(data.name)}&background=random`;
-    const messagePreview =
-        data.lastMessage || (data.type === 1 ? 'Nhóm trò chuyện' : 'Nhấn để nhắn tin');
+    const messagePreview = data.lastMessage
+        ? decodeUnsupportedEmojis(data.lastMessage)
+        : (data.type === 1 ? 'Nhóm trò chuyện' : 'Nhấn để nhắn tin');
 
     const formattedTime = data.actionTime?.includes(' ')
         ? data.actionTime.split(' ')[1].slice(0, 5)

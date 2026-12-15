@@ -16,6 +16,26 @@ export interface MessageBubbleProps {
   children?: React.ReactNode;
 }
 
+export const encodeUnsupportedEmojis = (text: string): string => {
+  return Array.from(text)
+    .map((char) => {
+      const cp = char.codePointAt(0);
+      if (cp !== undefined && cp > 0xffff) {
+        return `[e:${cp.toString(16)}]`;
+      }
+      return char;
+    })
+    .join('');
+};
+
+export const decodeUnsupportedEmojis = (text: string): string => {
+  return text.replace(/\[e:([0-9a-fA-F]+)\]/g, (_, hex) => {
+    const cp = parseInt(hex, 16);
+    if (isNaN(cp) || cp <= 0 || cp > 0x10ffff) return `[e:${hex}]`;
+    return String.fromCodePoint(cp);
+  });
+};
+
 // xử lý thời gian theo múi giờ VN
 export const formatDisplayTime = (rawTime?: string): string => {
   if (!rawTime) return '';
@@ -74,7 +94,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   const displayName = senderName ?? message?.name ?? '';
   const renderMessageContent = () => {
     if (typeof content === 'string') {
-      const trimmed = content.trim();
+      const decoded = decodeUnsupportedEmojis(content);
+      const trimmed = decoded.trim();
       if (/^https?:\/\/.+\.(jpg|jpeg|png|gif|webp)(\?.*)?$/i.test(trimmed)) {
         return (
           <img
@@ -97,6 +118,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           </a>
         );
       }
+      return decoded;
     }
     return content;
   };
