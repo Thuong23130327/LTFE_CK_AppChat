@@ -1,7 +1,7 @@
 import React from 'react';
 import type { ChatMessageType } from '../../types/chat';
 import { FaUser } from 'react-icons/fa';
-import { BsPinAngle, BsPinAngleFill } from 'react-icons/bs';
+import { MdOutlinePushPin, MdPushPin } from 'react-icons/md';
 
 export interface MessageBubbleProps {
   message?: ChatMessageType;
@@ -34,6 +34,12 @@ export const decodeUnsupportedEmojis = (text: string): string => {
     if (isNaN(cp) || cp <= 0 || cp > 0x10ffff) return `[e:${hex}]`;
     return String.fromCodePoint(cp);
   });
+};
+
+export const isImageMessageUrl = (raw?: string): boolean => {
+  if (!raw || typeof raw !== 'string') return false;
+  const trimmed = decodeUnsupportedEmojis(raw).trim();
+  return /^https?:\/\/.+\.(jpg|jpeg|png|gif|webp)(\?.*)?$/i.test(trimmed);
 };
 
 // xử lý thời gian theo múi giờ VN
@@ -96,7 +102,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
     if (typeof content === 'string') {
       const decoded = decodeUnsupportedEmojis(content);
       const trimmed = decoded.trim();
-      if (/^https?:\/\/.+\.(jpg|jpeg|png|gif|webp)(\?.*)?$/i.test(trimmed)) {
+      if (isImageMessageUrl(trimmed)) {
         return (
           <img
             src={trimmed}
@@ -131,7 +137,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
       title={isPinned ? 'Bỏ ghim tin nhắn' : 'Ghim tin nhắn'}
       aria-label={isPinned ? 'Bỏ ghim tin nhắn' : 'Ghim tin nhắn'}
     >
-      {isPinned ? <BsPinAngleFill /> : <BsPinAngle />}
+      {isPinned ? <MdPushPin /> : <MdOutlinePushPin />}
     </button>
   );
   if (isMe) {
@@ -148,7 +154,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           <div className="message-meta-row me">
             {isPinned && (
               <span className="message-pinned-tag" title="Tin nhắn đã ghim">
-                <BsPinAngleFill /> Đã ghim
+                <MdPushPin /> Đã ghim
               </span>
             )}
             {displayTime && (
@@ -192,7 +198,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           )}
           {isPinned && (
             <span className="message-pinned-tag" title="Tin nhắn đã ghim">
-              <BsPinAngleFill /> Đã ghim
+              <MdPushPin /> Đã ghim
             </span>
           )}
         </div>

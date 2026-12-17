@@ -1,6 +1,7 @@
 import type { ChatMessageType, PinnedMessageType } from '../types/chat';
 
 const STORAGE_PREFIX = 'ltfe_pinned_messages_';
+export const MAX_PINNED_MESSAGES = 4;
 
 export const getConversationKey = (type: 0 | 1, name: string): string =>
   `${type}-${name.trim()}`;
@@ -38,7 +39,14 @@ export const loadPinnedMessagesMap = (
     const raw = localStorage.getItem(`${STORAGE_PREFIX}${username}`);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
-    return typeof parsed === 'object' && parsed !== null ? parsed : {};
+    if (typeof parsed !== 'object' || parsed === null) return {};
+    const result: Record<string, PinnedMessageType[]> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (Array.isArray(v)) {
+        result[k] = (v as PinnedMessageType[]).slice(0, MAX_PINNED_MESSAGES);
+      }
+    }
+    return result;
   } catch {
     return {};
   }
@@ -52,6 +60,5 @@ export const savePinnedMessagesMap = (
   try {
     localStorage.setItem(`${STORAGE_PREFIX}${username}`, JSON.stringify(map));
   } catch {
-    // Ignore storage quota errors
   }
 };

@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './Chat.css';
+import './Modal.css';
 import { ChatHeader } from './ChatHeader';
 import { MessageList } from './MessageList';
 import { ChatInput } from './ChatInput';
 import { ChatPlaceholder } from './ChatPlaceholder';
-import { decodeUnsupportedEmojis } from './MessageBubble';
+import { decodeUnsupportedEmojis, formatDisplayTime, isImageMessageUrl } from './MessageBubble';
 import { ws } from '../../services/websocket';
 import {
   WS_EVENTS,
@@ -22,15 +23,15 @@ import {
 } from '../../store/slices/chatSlice';
 import { IoChevronDown, IoChevronUp, IoClose } from 'react-icons/io5';
 import { FaUser, FaUsers } from 'react-icons/fa';
-import { BsPinAngleFill } from 'react-icons/bs';
+import { MdPushPin } from 'react-icons/md';
 import {
+  MAX_PINNED_MESSAGES,
   getConversationKey,
   getMessagePinKey,
   isSamePinnedMessage,
   loadPinnedMessagesMap,
   savePinnedMessagesMap,
 } from '../../utils/pinnedMessages';
-import { formatDisplayTime } from './MessageBubble';
 
 interface ChatAreaProps {
   activeConversation?: ConversationItemType | null;
@@ -91,6 +92,8 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
     nonce: number;
   } | null>(null);
   const [pinNotice, setPinNotice] = useState<string | null>(null);
+  const [pendingPinMessage, setPendingPinMessage] = useState<ChatMessageType | null>(null);
+  const [selectedReplacePinKey, setSelectedReplacePinKey] = useState<string>('');
   const pinNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const pageRef = useRef<number>(1);
@@ -125,6 +128,8 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
     setIsPinnedListOpen(false);
     setJumpToPinned(null);
     setPinNotice(null);
+    setPendingPinMessage(null);
+    setSelectedReplacePinKey('');
     const unread = activeConversation?.unreadCount ?? 0;
     setInitialUnreadCount(unread);
     if (!activeConversation) {
@@ -204,8 +209,6 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
         }
 
         if (res.status === 'success') {
-          console.log(`[WS] ${res.event} response:`, res);
-
           if (
             res.event === WS_EVENTS.GET_ROOM_CHAT_MES &&
             res.data?.name &&
@@ -425,6 +428,9 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
     });
   };
 
+  const formatPinnedPreview = (raw: string) =>
+    isImageMessageUrl(raw) ? 'Hình ảnh đính kèm' : decodeUnsupportedEmojis(raw);
+
   const handleTogglePinMessage = (msg: ChatMessageType) => {
     const existingIndex = activePinnedMessages.findIndex((p) =>
       isSamePinnedMessage(msg, p)
@@ -438,6 +444,13 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
       return;
     }
 
+    if (activePinnedMessages.length >= MAX_PINNED_MESSAGES) {
+      setPendingPinMessage(msg);
+      const oldestKey = activePinnedMessages[activePinnedMessages.length - 1]?.key || '';
+      setSelectedReplacePinKey(oldestKey);
+      return;
+    }
+
     const newPinned: PinnedMessageType = {
       key: `${getMessagePinKey(msg)}-${Date.now()}`,
       id: msg.id,
@@ -448,6 +461,25 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
       pinnedBy: activeUser,
     };
     updatePinnedForConversation([newPinned, ...activePinnedMessages]);
+  };
+
+  const handleConfirmReplacePin = () => {
+    if (!pendingPinMessage || !selectedReplacePinKey) return;
+    const remaining = activePinnedMessages
+      .filter((p) => p.key !== selectedReplacePinKey)
+      .slice(0, MAX_PINNED_MESSAGES - 1);
+    const newPinned: PinnedMessageType = {
+      key: `${getMessagePinKey(pendingPinMessage)}-${Date.now()}`,
+      id: pendingPinMessage.id,
+      name: pendingPinMessage.name,
+      mes: pendingPinMessage.mes,
+      createAt: pendingPinMessage.createAt,
+      pinnedAt: Date.now(),
+      pinnedBy: activeUser,
+    };
+    updatePinnedForConversation([newPinned, ...remaining]);
+    setPendingPinMessage(null);
+    setSelectedReplacePinKey('');
   };
 
   const handleUnpinByKey = (key: string) => {
@@ -503,11 +535,15 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
     setMessages((prev) => [...prev, newMessage]);
     setInitialUnreadCount(0);
 
+    const previewMessage = isImageMessageUrl(text)
+      ? 'Bạn đã gửi 1 ảnh'
+      : decodeUnsupportedEmojis(text);
+
     dispatch(
       upsertConversation({
         name: activeConversation.name,
         type: activeConversation.type,
-        lastMessage: decodeUnsupportedEmojis(text),
+        lastMessage: previewMessage,
         actionTime: formattedLocalTime,
         avatar: activeConversation.avatar,
         isOnline: activeConversation.isOnline,
@@ -539,7 +575,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
               title="Nhấn để đi tới tin nhắn đã ghim"
             >
               <span className="pinned-banner-icon" aria-hidden="true">
-                <BsPinAngleFill />
+                <MdPushPin />
               </span>
               <span className="pinned-banner-content">
                 <span className="pinned-banner-label">
@@ -552,7 +588,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                 </span>
                 <span className="pinned-banner-preview">
                   <strong>{topPinnedMessage.name}: </strong>
-                  {decodeUnsupportedEmojis(topPinnedMessage.mes)}
+                  {formatPinnedPreview(topPinnedMessage.mes)}
                 </span>
               </span>
             </button>
@@ -610,7 +646,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                           </span>
                         )}
                       </span>
-                      <span className="pinned-dropdown-item-text">{decodeUnsupportedEmojis(pinned.mes)}</span>
+                      <span className="pinned-dropdown-item-text">{formatPinnedPreview(pinned.mes)}</span>
                     </button>
                     <button
                       type="button"
@@ -702,7 +738,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
               <div className="chat-info-section">
                 <div className="chat-info-section-header">
                   <div className="chat-info-section-title">
-                    Tin nhắn đã ghim ({activePinnedMessages.length})
+                    Tin nhắn đã ghim ({activePinnedMessages.length}/{MAX_PINNED_MESSAGES})
                   </div>
                   {activePinnedMessages.length > 0 && (
                     <button
@@ -733,7 +769,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                               <span>{formatDisplayTime(pinned.createAt)}</span>
                             )}
                           </div>
-                          <div className="chat-info-pinned-text">{decodeUnsupportedEmojis(pinned.mes)}</div>
+                          <div className="chat-info-pinned-text">{formatPinnedPreview(pinned.mes)}</div>
                         </button>
                         <button
                           type="button"
@@ -784,6 +820,95 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
             </div>
           </aside>
         </>
+      )}
+
+      {pendingPinMessage && (
+        <div
+          className="chat-modal-backdrop"
+          onClick={() => setPendingPinMessage(null)}
+        >
+          <div
+            className="chat-modal-container"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="chat-modal-header">
+              <h3 className="chat-modal-title">
+                <MdPushPin />
+                <span>Đã đạt giới hạn {MAX_PINNED_MESSAGES} tin nhắn ghim</span>
+              </h3>
+              <button
+                type="button"
+                className="chat-modal-close-btn"
+                onClick={() => setPendingPinMessage(null)}
+                aria-label="Đóng"
+              >
+                <IoClose />
+              </button>
+            </div>
+
+            <div className="chat-modal-body">
+              <p className="pin-replace-desc">
+                Chọn 1 tin nhắn đã ghim bên dưới để gỡ ra và chừa chỗ cho tin nhắn mới:
+              </p>
+
+              <div className="pin-replace-new-box">
+                <span className="pin-replace-new-label">Tin nhắn muốn ghim mới:</span>
+                <div className="pin-replace-new-text">
+                  <strong>{pendingPinMessage.name}: </strong>
+                  {formatPinnedPreview(pendingPinMessage.mes)}
+                </div>
+              </div>
+
+              <div className="pin-replace-list">
+                {activePinnedMessages.map((pinned) => {
+                  const isSelected = selectedReplacePinKey === pinned.key;
+                  return (
+                    <label
+                      key={pinned.key}
+                      className={`pin-replace-item ${isSelected ? 'selected' : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name="replace-pinned-msg"
+                        checked={isSelected}
+                        onChange={() => setSelectedReplacePinKey(pinned.key)}
+                      />
+                      <div className="pin-replace-item-content">
+                        <div className="pin-replace-item-meta">
+                          <strong>{pinned.name}</strong>
+                          {pinned.createAt && (
+                            <span>{formatDisplayTime(pinned.createAt)}</span>
+                          )}
+                        </div>
+                        <div className="pin-replace-item-text">
+                          {formatPinnedPreview(pinned.mes)}
+                        </div>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="chat-modal-footer">
+              <button
+                type="button"
+                className="chat-modal-btn chat-modal-btn-secondary"
+                onClick={() => setPendingPinMessage(null)}
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                className="chat-modal-btn chat-modal-btn-primary"
+                disabled={!selectedReplacePinKey}
+                onClick={handleConfirmReplacePin}
+              >
+                Gỡ & Ghim tin mới
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

@@ -44,8 +44,12 @@ class WebSocketService {
         };
 
         this.socket.onmessage = (event: MessageEvent) => {
-            const data: WsResponse = JSON.parse(event.data);
-            this.listeners.forEach((listener) => listener(data));
+            try {
+                const data: WsResponse = JSON.parse(event.data);
+                [...this.listeners].forEach((listener) => listener(data));
+            } catch {
+                return;
+            }
         };
 
         this.socket.onerror = () => {
@@ -57,7 +61,6 @@ class WebSocketService {
             this.isConnecting = false;
             this.isConnected = false;
             console.log("WebSocket closed. Reconnecting...");
-            this.isConnecting = false;
             this.notifyStatus();
             setTimeout(() => this.connect(), 5000);
         };
@@ -88,7 +91,7 @@ class WebSocketService {
     }
 
     private notifyStatus(): void {
-        this.statusListeners.forEach((listener) => listener(this.isConnected));
+        [...this.statusListeners].forEach((listener) => listener(this.isConnected));
     }
 
     public getStatus(): boolean {
